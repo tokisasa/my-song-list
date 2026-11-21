@@ -1,6 +1,9 @@
 package org.example;
 
+import java.awt.*;
 import java.io.IOException;
+import java.awt.Desktop;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -23,7 +26,8 @@ public class Main {
             System.out.println("3. 検索");
             System.out.println("4. 削除");
             System.out.println("5. 更新");
-            System.out.println("6. 終了");
+            System.out.println("6. 再生");
+            System.out.println("7. 終了");
             System.out.print("番号を入力してください :");
             int selectNum = readInt("それは番号ではありません。番号を入力してください。：");
             Boolean isEnd = false;
@@ -46,6 +50,9 @@ public class Main {
                     updateSong();
                     break;
                 case 6:
+                    openSong();
+                    break;
+                case 7:
                     isEnd = true;
                     break;
                 default:
@@ -197,6 +204,8 @@ public class Main {
         System.out.print("どの曲を更新しますか？番号を入力してください: ");
 
         int selectNum = selectIndex("それは番号ではありません。番号を入力してください");
+        if(selectNum < 0)return;
+
         System.out.println("何も入力せずにEnterを押した場合そのままになります。");
         System.out.print("曲名を入力(今: " + songs.get(selectNum).getSongName() + " ): ");
         String songName = sc.nextLine();
@@ -215,6 +224,21 @@ public class Main {
         if(!artistName.isEmpty())songs.get(selectNum).SetArtistName(artistName);
         if(!url.isEmpty())songs.get(selectNum).SetUrl(url);
         saveSongs();
+    }
+    public  static void openSong()
+    {
+        viewSongs();
+        System.out.print("どの曲を再生しますか？番号を入力してください: ");
+        int selectNum = selectIndex("それは番号ではありません。番号を入力してください");
+        if(selectNum < 0)return;
+
+        try{
+            Desktop.getDesktop().browse(URI.create(songs.get(selectNum).getUrl()));
+        }
+        catch (IOException | IllegalArgumentException e)
+        {
+            System.out.print("URLをひらけませんでした");
+        }
     }
 
     public static int readInt(String message)
