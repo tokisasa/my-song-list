@@ -12,6 +12,21 @@ public class Song {
         this.url = url;
     }
 
+    public void SetSongName(String songName)
+    {
+            this.songName = songName;
+    }
+
+    public void SetArtistName(String artistName)
+    {
+        this.artistName = artistName;
+    }
+
+    public void SetUrl(String url)
+    {
+        this.url = url;
+    }
+
     public String getSongName()
     {
         return songName;
@@ -24,5 +39,4 @@ public class Song {
     {
         return url;
     }
-
 }
