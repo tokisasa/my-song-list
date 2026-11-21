@@ -1,6 +1,10 @@
 package org.example;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 //TIP コードを<b>実行</b>するには、<shortcut actionId="Run"/> を押すか
@@ -9,6 +13,8 @@ public class Main {
     static ArrayList<Song> songs = new ArrayList<>();
     static Scanner sc = new Scanner(System.in);
     public static void main(String[] args) {
+
+        LoadSong();
         while(true)
         {
             System.out.println("=== 曲リスト ===");
@@ -69,6 +75,8 @@ public class Main {
 
             System.out.println();
         }
+
+        SaveSongs();
     }
 
     public static void ViewSongs()
@@ -114,6 +122,47 @@ public class Main {
                 System.out.println(songs.get(searchNums.get(i)).getUrl());
                 System.out.println();
             }
+        }
+    }
+
+    public static void SaveSongs()
+    {
+        ArrayList<String> lines = new ArrayList<>();
+        for(int i = 0;i < songs.size();++i)
+        {
+            lines.add(songs.get(i).getSongName() + "\t" + songs.get(i).getArtistName() + "\t" + songs.get(i).getArtistName());
+        }
+        try {
+            Files.write(Path.of("songs.txt"),lines);
+        }
+        catch (IOException e)
+        {
+            System.out.println("保存に失敗しました");
+        }
+    }
+
+    public static void LoadSong()
+    {
+        Path path = Path.of("songs.txt");
+
+        if(!Files.exists(path))
+        {
+            return;
+        }
+
+        try {
+            List<String> lines = Files.readAllLines(path);
+            for(String line:lines)
+            {
+                String[] parts = line.split("\t");
+                if(parts.length != 3)continue;
+
+                songs.add(new Song(parts[0],parts[1],parts[2]));
+            }
+        }
+        catch (IOException e)
+        {
+            System.out.println("保存に失敗しました");
         }
     }
 }
