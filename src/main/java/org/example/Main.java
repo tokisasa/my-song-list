@@ -21,9 +21,20 @@ public class Main {
             System.out.println("1. 追加");
             System.out.println("2. 一覧");
             System.out.println("3. 検索");
-            System.out.println("4. 終了");
+            System.out.println("4. 削除");
+            System.out.println("5. 終了");
             System.out.print("番号を入力してください :");
-            int selectNum = Integer.parseInt(sc.nextLine());
+            int selectNum = 0;
+            try{
+                selectNum = Integer.parseInt(sc.nextLine());
+            }
+            catch (NumberFormatException e)
+            {
+                System.out.println();
+                System.out.println("それは番号ではありません。");
+                System.out.println();
+                continue;
+            }
             Boolean isEnd = false;
 
             switch (selectNum)
@@ -38,7 +49,13 @@ public class Main {
                     SearchSong();
                     break;
                 case 4:
+                    RemoveSong();
+                    break;
+                case 5:
                     isEnd = true;
+                    break;
+                default:
+                    System.out.println("そのような番号はないです。");
                     break;
             }
 
@@ -164,5 +181,36 @@ public class Main {
         {
             System.out.println("保存に失敗しました");
         }
+    }
+
+    public  static void RemoveSong()
+    {
+        ViewSongs();
+
+        System.out.print("どの曲を消しますか？番号を入力してください: ");
+
+        int selectNum = 0;
+        while(true)
+        {
+            try{
+                selectNum = Integer.parseInt(sc.nextLine());
+                break;
+            }
+            catch (NumberFormatException e)
+            {
+                System.out.println("番号を入力してください。");
+                continue;
+            }
+        }
+        selectNum--;
+
+        if(selectNum > songs.size())
+        {
+            System.out.println("そのような番号はないです。");
+            return;
+        }
+
+        songs.remove(selectNum);
+        SaveSongs();
     }
 }
