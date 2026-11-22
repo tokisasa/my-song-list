@@ -30,7 +30,7 @@ public class Main {
             System.out.println("7. 終了");
             System.out.print("番号を入力してください :");
             int selectNum = readInt("それは番号ではありません。番号を入力してください。：");
-            Boolean isEnd = false;
+            boolean isEnd = false;
 
             switch (selectNum)
             {
@@ -84,10 +84,21 @@ public class Main {
             String artistName = sc.nextLine();
             if(artistName.equals("やめる"))break;
 
-            System.out.print("URL: ");
-            String url = sc.nextLine();
-            if(url.equals("やめる"))break;
+            String url;
+            while(true)
+            {
+                System.out.print("URL: ");
+                url = sc.nextLine();
 
+                if(url.startsWith("http://") || url.startsWith("https://") || url.equals("やめる"))
+                {
+                    break;
+                }else
+                {
+                    System.out.println("それはＵＲＬではありません");
+                }
+            }
+            if(url.equals("やめる"))break;
 
             songs.add(new Song(songName,artistName,url));
 
@@ -120,7 +131,7 @@ public class Main {
         ArrayList<Integer> searchNums = new ArrayList<>();
         for(int i = 0;i < songs.size();++i)
         {
-            Boolean isContains = songs.get(i).getSongName().contains(searchWard) ||
+            boolean isContains = songs.get(i).getSongName().contains(searchWard) ||
                     songs.get(i).getArtistName().contains(searchWard) ||
                     songs.get(i).getUrl().contains(searchWard);
 
@@ -146,9 +157,8 @@ public class Main {
     public static void saveSongs()
     {
         ArrayList<String> lines = new ArrayList<>();
-        for(int i = 0;i < songs.size();++i)
-        {
-            lines.add(songs.get(i).getSongName() + "\t" + songs.get(i).getArtistName() + "\t" + songs.get(i).getArtistName());
+        for (Song song : songs) {
+            lines.add(song.getSongName() + "\t" + song.getArtistName() + "\t" + song.getUrl());
         }
         try {
             Files.write(Path.of("songs.txt"),lines);
@@ -216,8 +226,20 @@ public class Main {
         String artistName = sc.nextLine();
         if(artistName.equals("やめる"))return;
 
-        System.out.print("URL " + songs.get(selectNum).getUrl() + ": ");
-        String url = sc.nextLine();
+        String url;
+        while(true)
+        {
+            System.out.print("URL: ");
+            url = sc.nextLine();
+
+            if(url.startsWith("http://") || url.startsWith("https://") || url.equals("やめる"))
+            {
+                break;
+            }else
+            {
+                System.out.println("それはＵＲＬではありません");
+            }
+        }
         if(url.equals("やめる"))return;
 
         if(!songName.isEmpty())songs.get(selectNum).SetSongName(songName);
