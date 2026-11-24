@@ -2,10 +2,10 @@ package org.example;
 
 public class Song {
     private int id;
-    private String songName;
-    private String artistName;
-    private String lyrics;
-    private String url;
+    private final String songName;
+    private final String artistName;
+    private final String lyrics;
+    private final String url;
 
     public Song(String songName,String artistName,String lyrics,String url)
     {

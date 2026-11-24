@@ -168,7 +168,7 @@ public class Main {
         {
             songRepository.removeSong(id);
         }
-        else if(yOrN.equals("n"))System.out.println("やめます。");
+        else System.out.println("やめます。");
     }
 
     public static void updateSong()
@@ -218,7 +218,6 @@ public class Main {
         if(url.isEmpty())url = song.getUrl();
 
         songRepository.updateSong(id,songName,artistName,lyrics,url);
-        songs = songRepository.getSongs();
     }
 
     public static void openSong()
