@@ -31,6 +31,9 @@ public class App extends Application
         TextArea lyricsArea = new TextArea();
         lyricsArea.setPromptText("歌詞");
 
+        TextField serchWardField = new TextField();
+        serchWardField.setPromptText("検索");
+
         //追加
         Button addButton = new Button("追加");
         addButton(addButton,listView,songNameField,artistNameField,urlField,lyricsArea);
@@ -44,15 +47,18 @@ public class App extends Application
         Button updateButton = new Button("更新");
         updateButton(updateButton,listView,songNameField,artistNameField,urlField,lyricsArea);
 
+        //検索
+        serchWardSong(listView,serchWardField);
+
         VBox root = new VBox(listView,songNameField,artistNameField,urlField,lyricsArea,
-                             addButton,deleateButton,updateButton);
+                             addButton,deleateButton,updateButton,serchWardField);
         Scene scene = new Scene(root,400,300);
 
         stage.setScene(scene);
         stage.show();
     }
 
-    public  static  void addButton(Button button,ListView<Song> listView,TextField songNameField,TextField artistNameField,TextField urlField, TextArea lyricsArea)
+    public  static  void addButton(Button button,ListView<Song> listView,TextField songNameField,TextField artistNameField,TextField urlField,TextArea lyricsArea)
     {
         button.setOnAction(event -> {
             if(songNameField.getText().isEmpty() || artistNameField.getText().isEmpty() || lyricsArea.getText().isEmpty() || urlField.getText().isEmpty())
@@ -105,13 +111,30 @@ public class App extends Application
             Song selected = listView.getSelectionModel().getSelectedItem();
             if(selected == null)
             {
-                System.out.println("それはＵＲＬではありません");
                 return;
             }
 
 
             songRepository.updateSong(selected.getId(),songNameField.getText(),artistNameField.getText(),lyricsArea.getText(),urlField.getText());
             refreshList(listView);
+        });
+    }
+
+    public static void serchWardSong(ListView<Song> listView,TextField serchWardField)
+    {
+        serchWardField.textProperty().addListener((obs,oldText,newText) ->
+        {
+            if(serchWardField.getText().isEmpty())
+            {
+                refreshList(listView);
+                return;
+            }
+
+            listView.getItems().clear();
+            ArrayList<Song> songs = songRepository.searchSongs(serchWardField.getText());
+            for (Song song : songs) {
+                listView.getItems().add(song);
+            }
         });
     }
 
