@@ -43,4 +43,10 @@ public class Song {
     {
         return url;
     }
+
+    @Override
+    public String toString()
+    {
+        return  songName + " / " + artistName + " URL:" + url;
+    }
 }
