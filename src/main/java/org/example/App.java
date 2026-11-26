@@ -37,9 +37,15 @@ public class App extends Application
 
         //削除
         Button deleateButton = new Button("削除");
-        deleteButton(deleateButton,listView,songNameField,artistNameField,urlField,lyricsArea);
+        deleteButton(deleateButton,listView);
 
-        VBox root = new VBox(listView,songNameField,artistNameField,urlField,lyricsArea,addButton,deleateButton);
+        //更新
+        selectSong(listView,songNameField,artistNameField,urlField,lyricsArea);
+        Button updateButton = new Button("更新");
+        updateButton(updateButton,listView,songNameField,artistNameField,urlField,lyricsArea);
+
+        VBox root = new VBox(listView,songNameField,artistNameField,urlField,lyricsArea,
+                             addButton,deleateButton,updateButton);
         Scene scene = new Scene(root,400,300);
 
         stage.setScene(scene);
@@ -66,7 +72,7 @@ public class App extends Application
         });
     }
 
-    public  static  void deleteButton(Button button,ListView<Song> listView,TextField songNameField,TextField artistNameField,TextField urlField, TextArea lyricsArea)
+    public  static  void deleteButton(Button button,ListView<Song> listView)
     {
         button.setOnAction(event -> {
             Song selected = listView.getSelectionModel().getSelectedItem();
@@ -79,14 +85,43 @@ public class App extends Application
         });
     }
 
+
+    public static void selectSong(ListView<Song> listView,TextField songNameField,TextField artistNameField,TextField urlField, TextArea lyricsArea)
+    {
+           listView.getSelectionModel().selectedItemProperty().addListener((obs,oldSOng,newSong) ->
+            {
+                if(newSong == null)return;
+
+                songNameField.setText(newSong.getSongName());
+                artistNameField.setText(newSong.getArtistName());
+                urlField.setText(newSong.getUrl());
+                lyricsArea.setText(newSong.getLyrics());
+            });
+    }
+
+    public static void updateButton(Button button,ListView<Song> listView,TextField songNameField,TextField artistNameField,TextField urlField, TextArea lyricsArea)
+    {
+        button.setOnAction(event -> {
+            Song selected = listView.getSelectionModel().getSelectedItem();
+            if(selected == null)
+            {
+                System.out.println("それはＵＲＬではありません");
+                return;
+            }
+
+
+            songRepository.updateSong(selected.getId(),songNameField.getText(),artistNameField.getText(),lyricsArea.getText(),urlField.getText());
+            refreshList(listView);
+        });
+    }
+
     public static void refreshList(ListView<Song> listView)
     {
         listView.getItems().clear();
 
         ArrayList<Song> songs = songRepository.getSongs();
-        for(int i = 0;i < songs.size();++i)
-        {
-            listView.getItems().add(songs.get(i));
+        for (Song song : songs) {
+            listView.getItems().add(song);
         }
     }
 
