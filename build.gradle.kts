@@ -15,6 +15,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("org.xerial:sqlite-jdbc:3.53.2.1")
+    implementation("me.friwi:jcefmaven:146.0.10")
 }
 
 tasks.test {
@@ -23,4 +24,5 @@ tasks.test {
 
 javafx{
     modules("javafx.controls")
+    modules("javafx.controls","javafx.web")
 }

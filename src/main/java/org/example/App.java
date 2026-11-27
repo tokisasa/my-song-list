@@ -3,10 +3,26 @@ package org.example;
 
 import javafx.application.Application;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
+import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
+import me.friwi.jcefmaven.CefAppBuilder;
+import me.friwi.jcefmaven.CefInitializationException;
+import me.friwi.jcefmaven.MavenCefAppHandlerAdapter;
+import me.friwi.jcefmaven.UnsupportedPlatformException;
+import org.cef.CefApp;
+import org.cef.CefClient;
+import org.cef.browser.CefBrowser;
 
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
 import java.util.ArrayList;
 
 public class App extends Application
@@ -50,8 +66,12 @@ public class App extends Application
         //検索
         serchWardSong(listView,serchWardField);
 
+        //再生
+        Button webViewButton = new Button("再生");
+        webViewButton(webViewButton,listView,stage);
+
         VBox root = new VBox(listView,songNameField,artistNameField,urlField,lyricsArea,
-                             addButton,deleateButton,updateButton,serchWardField);
+                             addButton,deleateButton,updateButton,serchWardField,webViewButton);
         Scene scene = new Scene(root,400,300);
 
         stage.setScene(scene);
@@ -134,6 +154,42 @@ public class App extends Application
             ArrayList<Song> songs = songRepository.searchSongs(serchWardField.getText());
             for (Song song : songs) {
                 listView.getItems().add(song);
+            }
+        });
+    }
+
+    public static void webViewButton(Button button,ListView<Song> listView,Stage stage)
+    {
+        button.setOnAction(event -> {
+            Song selected = listView.getSelectionModel().getSelectedItem();
+
+            CefAppBuilder builder = new CefAppBuilder();
+            builder.getCefSettings().windowless_rendering_enabled = false;
+            builder.setAppHandler(new MavenCefAppHandlerAdapter() {});
+
+
+            try {
+                CefApp app = builder.build();
+                CefClient client = app.createClient();
+                CefBrowser browser = client.createBrowser(selected.getUrl(),false,false);
+
+                JFrame frame = new JFrame("JCEF Test");
+                frame.add(browser.getUIComponent(), BorderLayout.CENTER);
+                int x = (int)(stage.getX() + stage.getWidth());
+                int y = (int)(stage.getY());
+                frame.setBounds(x,y,960,600);
+                frame.setResizable(false);
+
+                frame.addWindowListener(new WindowAdapter() {
+                    @Override
+                    public void windowClosing(WindowEvent e)
+                    {
+                        app.dispose();
+                        frame.dispose();
+                    }
+                });
+            } catch (Exception e) {
+                System.out.println("ブラウザの準備に失敗しました。" + e.getMessage());
             }
         });
     }
