@@ -2,28 +2,19 @@ package org.example;
 
 
 import javafx.application.Application;
+import javafx.collections.ObservableList;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.layout.VBox;
-import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
-import me.friwi.jcefmaven.CefAppBuilder;
-import me.friwi.jcefmaven.CefInitializationException;
-import me.friwi.jcefmaven.MavenCefAppHandlerAdapter;
-import me.friwi.jcefmaven.UnsupportedPlatformException;
-import org.cef.CefApp;
-import org.cef.CefClient;
-import org.cef.browser.CefBrowser;
-
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.io.IOException;
 import java.util.ArrayList;
+import java.util.StringJoiner;
 
 public class App extends Application
 {
@@ -33,6 +24,7 @@ public class App extends Application
     {
         songRepository.init();
         ListView<Song> listView = new ListView<>();
+        listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         refreshList(listView);
 
         TextField songNameField = new TextField();
@@ -72,7 +64,7 @@ public class App extends Application
 
         VBox root = new VBox(listView,songNameField,artistNameField,urlField,lyricsArea,
                              addButton,deleateButton,updateButton,serchWardField,webViewButton);
-        Scene scene = new Scene(root,400,300);
+        Scene scene = new Scene(root,400,600);
 
         stage.setScene(scene);
         stage.show();
@@ -161,36 +153,41 @@ public class App extends Application
     public static void webViewButton(Button button,ListView<Song> listView,Stage stage)
     {
         button.setOnAction(event -> {
-            Song selected = listView.getSelectionModel().getSelectedItem();
+            ObservableList<Song> selectedSongs = listView.getSelectionModel().getSelectedItems();
+            String url = "https://www.youtube.com/watch_videos?video_ids=";
+            StringJoiner videoIds = new StringJoiner(",");
 
-            CefAppBuilder builder = new CefAppBuilder();
-            builder.getCefSettings().windowless_rendering_enabled = false;
-            builder.setAppHandler(new MavenCefAppHandlerAdapter() {});
+            String[] markers = {"youtu.be/","?v=","&v=","/shorts/","/embed/","live/"};
+            for(Song song : selectedSongs)
+            {
+                int startNum = -1;
 
-
-            try {
-                CefApp app = builder.build();
-                CefClient client = app.createClient();
-                CefBrowser browser = client.createBrowser(selected.getUrl(),false,false);
-
-                JFrame frame = new JFrame("JCEF Test");
-                frame.add(browser.getUIComponent(), BorderLayout.CENTER);
-                int x = (int)(stage.getX() + stage.getWidth());
-                int y = (int)(stage.getY());
-                frame.setBounds(x,y,960,600);
-                frame.setResizable(false);
-
-                frame.addWindowListener(new WindowAdapter() {
-                    @Override
-                    public void windowClosing(WindowEvent e)
+                for(int i = 0;i < markers.length;++i)
+                {
+                    startNum = song.getUrl().indexOf(markers[i]);
+                    if(startNum != -1)
                     {
-                        app.dispose();
-                        frame.dispose();
+                        startNum += markers[i].length();
+                        break;
                     }
-                });
-            } catch (Exception e) {
-                System.out.println("ブラウザの準備に失敗しました。" + e.getMessage());
+                }
+
+                if(startNum == -1 || startNum + 11 > song.getUrl().length())
+                {
+                    continue;
+                }
+
+                String addUrl = song.getUrl().substring(startNum,startNum+11);
+                videoIds.add(addUrl);
             }
+            if(videoIds.length() == 0)
+            {
+                return;
+            }
+
+            url += videoIds.toString();
+            System.out.println(url);
+            songRepository.openSong(url);
         });
     }
 
