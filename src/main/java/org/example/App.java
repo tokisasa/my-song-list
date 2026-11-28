@@ -60,7 +60,7 @@ public class App extends Application
 
         //再生
         Button webViewButton = new Button("再生");
-        webViewButton(webViewButton,listView,stage);
+        webViewButton(webViewButton,listView);
 
         VBox root = new VBox(listView,songNameField,artistNameField,urlField,lyricsArea,
                              addButton,deleateButton,updateButton,serchWardField,webViewButton);
@@ -150,35 +150,16 @@ public class App extends Application
         });
     }
 
-    public static void webViewButton(Button button,ListView<Song> listView,Stage stage)
+    public static void webViewButton(Button button,ListView<Song> listView)
     {
         button.setOnAction(event -> {
             ObservableList<Song> selectedSongs = listView.getSelectionModel().getSelectedItems();
             String url = "https://www.youtube.com/watch_videos?video_ids=";
             StringJoiner videoIds = new StringJoiner(",");
 
-            String[] markers = {"youtu.be/","?v=","&v=","/shorts/","/embed/","live/"};
             for(Song song : selectedSongs)
             {
-                int startNum = -1;
-
-                for(int i = 0;i < markers.length;++i)
-                {
-                    startNum = song.getUrl().indexOf(markers[i]);
-                    if(startNum != -1)
-                    {
-                        startNum += markers[i].length();
-                        break;
-                    }
-                }
-
-                if(startNum == -1 || startNum + 11 > song.getUrl().length())
-                {
-                    continue;
-                }
-
-                String addUrl = song.getUrl().substring(startNum,startNum+11);
-                videoIds.add(addUrl);
+                videoIds.add(song.getVideoId());
             }
             if(videoIds.length() == 0)
             {

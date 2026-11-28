@@ -49,4 +49,23 @@ public class Song {
     {
         return  songName + " / " + artistName + " URL:" + url;
     }
+    public String getVideoId()
+    {
+        String[] markers = {"youtu.be/","?v=","&v=","/shorts/","/embed/","live/"};
+
+        int startNum = 0;
+        for (String marker : markers) {
+            startNum = getUrl().indexOf(marker);
+            if (startNum != -1) {
+                startNum += marker.length();
+                break;
+            }
+        }
+        if(startNum == -1 || startNum + 11 > getUrl().length())
+        {
+            return null;
+        }
+
+        return getUrl().substring(startNum,startNum+11);
+    }
 }
