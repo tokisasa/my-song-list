@@ -3,11 +3,14 @@ package org.example;
 
 import javafx.application.Application;
 import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.SelectionMode;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
@@ -61,9 +64,12 @@ public class App extends Application
         //再生
         Button webViewButton = new Button("再生");
         webViewButton(webViewButton,listView);
-
-        VBox root = new VBox(listView,songNameField,artistNameField,urlField,lyricsArea,
-                             addButton,deleateButton,updateButton,serchWardField,webViewButton);
+        VBox addSongBox = new VBox(songNameField,artistNameField,urlField,lyricsArea);
+        HBox buttonBox = new HBox(10,addButton,deleateButton,updateButton,webViewButton);
+        buttonBox.setAlignment(Pos.CENTER_RIGHT);
+        VBox root = new VBox(serchWardField,listView,addSongBox,buttonBox);
+        root.setSpacing(8);
+        root.setPadding(new Insets(10));
         Scene scene = new Scene(root,400,600);
 
         stage.setScene(scene);
