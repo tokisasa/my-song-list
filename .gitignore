@@ -45,3 +45,5 @@ bin/
 songs.txt
 jcef-bundle/
 songs.db
+.idea/
+debug.log
