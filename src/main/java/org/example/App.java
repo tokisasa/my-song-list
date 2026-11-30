@@ -64,6 +64,7 @@ public class App extends Application
         //再生
         Button webViewButton = new Button("再生");
         webViewButton(webViewButton,listView);
+
         VBox addSongBox = new VBox(songNameField,artistNameField,urlField,lyricsArea);
         HBox buttonBox = new HBox(10,addButton,deleateButton,updateButton,webViewButton);
         buttonBox.setAlignment(Pos.CENTER_RIGHT);
